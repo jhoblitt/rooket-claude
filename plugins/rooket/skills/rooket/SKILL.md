@@ -68,6 +68,13 @@ rooket list
   `host-network`, from the first `up` on, since Rook cannot move a running
   cluster onto host networking) and `values/<chart>.yaml` (pin Ceph with
   `cephImage.tag` in `values/rook-ceph-cluster.yaml`).
+- `--ip-family dual` or `dual-ipv6` makes the nodes, pods, and Services dual
+  stack, IPv4 or IPv6 first. It is part of the shape and fixed at creation:
+  a running cluster refuses another family, so `rooket down` first. Ceph
+  binds the first family alone. To have it bind both, list the `dual-stack`
+  profile from the first `up`. With Rook v1.21.3 and Ceph v20.2.4 that
+  cluster became ready on `dual-ipv6` and never on `dual` (rooket's README,
+  "Dual-stack clusters").
 - `wait` (or `up --wait`) blocks until the CephCluster is `Ready`, every OSD
   is up and in, every PG is active and clean, and every CephObjectStore is
   `Ready` with an RGW answering HTTP. HEALTH_WARN is normal on one worker.
