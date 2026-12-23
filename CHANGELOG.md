@@ -1,3 +1,13 @@
+## [0.3.0](https://github.com/jhoblitt/rooket-claude/compare/v0.2.0...v0.3.0) (2026-12-23)
+
+### Features
+
+* **rooket:** cover VM mode ([97ba622](https://github.com/jhoblitt/rooket-claude/commit/97ba6224f3c2b1af7a96c0aad2fccb1a3dcc884a))
+
+
+## What's Changed
+* feat(rooket): cover VM mode by @jhoblitt in https://github.com/jhoblitt/rooket-claude/pull/8
+
 ## [0.2.0](https://github.com/jhoblitt/rooket-claude/compare/v0.1.1...v0.2.0) (2026-12-08)
 
 ### Features
