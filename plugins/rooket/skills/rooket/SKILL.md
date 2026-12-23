@@ -1,6 +1,6 @@
 ---
 name: rooket
-description: Use when bringing up, populating, reaching, diagnosing, or tearing down a rooket cluster — a disposable Rook/Ceph cluster on kind; running any `rooket` command or setting `ROOKET_NAME`; running a project's cluster targets such as `make cluster-up` or `make populate`; running kubectl, helm, or ceph against a test cluster; deciding whether to leave a cluster up; or meeting a cluster that will not become ready.
+description: Use when bringing up, populating, reaching, diagnosing, or tearing down a rooket cluster — a disposable Rook/Ceph cluster on kind; running any `rooket` command or setting `ROOKET_NAME`; testing or reviewing rooket's VM mode (`rooket up --vm`, `ROOKET_VM`); running a project's cluster targets such as `make cluster-up` or `make populate`; running kubectl, helm, or ceph against a test cluster; deciding whether to leave a cluster up; or meeting a cluster that will not become ready.
 ---
 
 # rooket
@@ -53,6 +53,9 @@ not lift the hard rule.
   it yourself: it authenticates as the user and grants root-equivalent
   rights.
 
+A VM cluster needs neither the iSCSI tooling nor root, at bring-up or
+teardown; "VM mode" below says where its own prerequisites are.
+
 ## Bring-up and readiness
 
 ```sh
@@ -80,11 +83,34 @@ rooket list
   `Ready` with an RGW answering HTTP. HEALTH_WARN is normal on one worker.
   The default timeout is 20 minutes.
 - `list` shows every cluster: `NAME`, `LIVE` (the engine it runs under, `-`
-  when down), `REGISTRY PORT`, `STATE DIR`.
+  when down, `vm` for one whose VM runs), `REGISTRY PORT`, `STATE DIR`.
 - State lives in `~/.local/share/rooket/<name>/`: the cluster's kubeconfig
   (rooket never writes `~/.kube/config`), its disk images, its registry
   port, and its recorded shape. Charts are cached in
   `~/.cache/rooket/charts/`.
+
+## VM mode
+
+`rooket up --vm` runs the cluster inside a rootless libvirt VM of its own, so
+its rbd maps and iSCSI sessions are in the guest's kernel and not the host's.
+Use it when a test could harm the host's kernel or block devices, or when the
+user asks. A rooket whose `up --help` lists no `--vm` does not have it, and
+must not be run against a VM cluster.
+
+Before `up --vm`, when one fails, or to test or review VM mode, read
+`references/vm-mode.md`.
+
+- The mode is recorded and fixed. Later commands, the hard rule included, are
+  the same as for a kind cluster, without `--vm`.
+- Host networking and `rooket ceph-config` are refused: the host cannot
+  reach the nodes. A harness that needs a host client needs a kind cluster.
+- `down` keeps the VM's disks, but the next `up` creates the cluster anew,
+  without its data.
+- Never act on a libvirt domain with `virsh` beyond `list` and `domstate`;
+  rooket owns its VMs. The one exception is `references/vm-mode.md`,
+  "A VM that crashed or is paused".
+- The VM protects the host from accidents, not from hostile code: rooket
+  itself, the build, and the deploy run on the host.
 
 ## Diagnostics
 
@@ -112,7 +138,7 @@ use a different name. Never delete the lock file.
 
 ```sh
 ROOKET_NAME=<name> rooket down                 # cluster gone; disks, targets, state kept; no root
-ROOKET_NAME=<name> rooket down --delete-disks  # also targets, disk images, state dir; needs root
+ROOKET_NAME=<name> rooket down --delete-disks  # also targets, disk images, state dir; needs root, except a VM cluster
 ```
 
 Tear down what you brought up once the task no longer needs it, unless the
